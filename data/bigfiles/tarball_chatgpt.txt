@@ -1,0 +1,112 @@
+A **tarball** is a compressed archive file commonly used in Unix and Linux systems to bundle multiple files and directories into a single file for storage, backup, or distribution.
+
+The term comes from two parts:
+
+* **tar** — stands for *Tape Archive*, a utility that combines files into one archive.
+* **ball** — refers to the bundled collection of files.
+
+A tarball often has extensions such as:
+
+* `.tar` → uncompressed archive
+* `.tar.gz` or `.tgz` → compressed with gzip
+* `.tar.bz2` → compressed with bzip2
+* `.tar.xz` → compressed with xz
+
+## How Tarballs Work
+
+The `tar` command first collects files into one archive. Compression tools may then reduce the file size.
+
+Example workflow:
+
+```bash
+tar -cvf project.tar project/
+gzip project.tar
+```
+
+This creates:
+
+```text
+project.tar.gz
+```
+
+## Common Uses
+
+Tarballs are widely used for:
+
+* Software distribution in Linux
+* Source code packaging
+* Backups
+* File transfers
+* Archiving logs and data
+
+For example, many open-source projects distribute their source code as tarballs.
+
+## Basic Tar Commands
+
+### Create a tarball
+
+```bash
+tar -cvf archive.tar folder/
+```
+
+### Create a compressed tarball
+
+```bash
+tar -czvf archive.tar.gz folder/
+```
+
+### Extract a tarball
+
+```bash
+tar -xvf archive.tar
+```
+
+### Extract a compressed tarball
+
+```bash
+tar -xzvf archive.tar.gz
+```
+
+## Advantages of Tarballs
+
+* Keeps many files together
+* Preserves directory structure and permissions
+* Easy to compress
+* Efficient for backups and software packaging
+
+## Difference Between ZIP and Tarball
+
+| Feature                 | Tarball           | ZIP      |
+| ----------------------- | ----------------- | -------- |
+| Common on               | Linux/Unix        | Windows  |
+| Compression             | Usually separate  | Built-in |
+| Permission preservation | Yes               | Limited  |
+| Extensions              | `.tar.gz`, `.tgz` | `.zip`   |
+
+## Example
+
+Suppose a folder contains:
+
+```text
+photos/
+ ├── img1.jpg
+ ├── img2.jpg
+ └── vacation/
+```
+
+Creating a tarball:
+
+```bash
+tar -czvf photos.tar.gz photos/
+```
+
+Results in a single compressed file:
+
+```text
+photos.tar.gz
+```
+
+that can later be extracted with one command.
+
+In summary, a tarball is a convenient way to package and compress files, especially in Linux and Unix environments.
+
