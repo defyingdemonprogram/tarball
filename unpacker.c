@@ -2,25 +2,9 @@
 #include <stddef.h>
 #include <assert.h>
 
+#include "tar.h"
 #define NOB_IMPLEMENTATION
 #include "nob.h"
-
-typedef struct {
-    char bytes[512];
-} Record;
-
-typedef struct __attribute__((packed)) {
-    char file_path[100];
-    char file_mode[8];
-    char owner_id[8];
-    char group_id[8];
-    char file_size[12];
-    char modif_type[12];
-    char checksum[8];
-    char link;
-    char name_linked_file[100];
-    char padding[255];
-} Header;
 
 void print_usage(const char *program_name) {
     fprintf(stderr, "Usage: %s <input_tar> <output>\n", program_name);
