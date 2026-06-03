@@ -15,7 +15,51 @@ void print_usage(const char *program_name) {
 }
 
 void octal_field(void *buf, size_t n, size_t value) {
-    snprintf(buf, sizeof(buf), "%0*zo", (int)n, value);
+    snprintf(buf, n, "%0*zo", (int)n - 1, value);
+}
+
+void checksum_header(Header *header) {
+    size_t checksum = 0;
+
+    memset(header->checksum, ' ', sizeof(header->checksum));
+    Record *record = (void *)header;
+    for (size_t i = 0; i < sizeof(record->bytes); ++i) {
+        checksum += record->bytes[i];
+    }
+    octal_field(header->checksum, sizeof(header->checksum) - 1, checksum);
+}
+
+void make_folder(Headers *headers, const char *folder_path) {
+    Header header = {0};
+
+    snprintf(header.file_path, sizeof(header.file_path), "%s", folder_path);
+    octal_field(header.file_size, sizeof(header.file_size), 0);
+    octal_field(header.file_mode, sizeof(header.file_mode), 0755);
+
+    checksum_header(&header);
+    da_append(headers, header);
+    nob_log(INFO, "archive folder `%s`", folder_path);
+}
+
+void make_file(Headers *headers, const char *file_path, const char *content) {
+    size_t content_size = strlen(content);
+    {
+        Header header = {0};
+        snprintf(header.file_path, sizeof(header.file_path), "%s", file_path);
+        octal_field(header.file_size, sizeof(header.file_size), content_size);
+        octal_field(header.file_mode, sizeof(header.file_mode), 0644);
+
+        checksum_header(&header);
+        da_append(headers, header);
+    }
+    {
+        Header header = {0};
+        memset(&header, 0, sizeof(header));
+        memcpy(&header, content, content_size);
+        da_append(headers, header);
+    }
+
+    nob_log(INFO, "archive file `%s`", file_path);
 }
 
 int main(int argc, char **argv) {
@@ -28,29 +72,17 @@ int main(int argc, char **argv) {
 
     const char *output_path = shift(argv, argc);
     const char *content = "Hello from the manually created file\n";
-    size_t content_size = strlen(content);
 
     Headers headers = {0};
+    
+    make_file(&headers, "single_file.txt", content);
+    make_folder(&headers, "empty_folder/");
+    make_folder(&headers, "non_empty_folder/");
+    make_file(&headers, "non_empty_folder/non_empty.txt", "Hello I am non empty file.");
+    make_folder(&headers, "non_empty_folder/");
+
+    // EOF
     Header header = {0};
-
-    memset(header.checksum, ' ', sizeof(header.checksum));
-    snprintf(header.file_path, sizeof(header.file_path), "single_file.txt");
-    octal_field(header.file_size, sizeof(header.file_size)-1, content_size);
-//    octal_field(header.file_mode, sizeof(header.file_mode), 0644);
-
-    size_t checksum = 0;
-    Record *record = (void *)&header;
-    for (size_t i = 0; i < sizeof(record->bytes); ++i) {
-        checksum += record->bytes[i];
-    }
-    octal_field(header.checksum, sizeof(header.checksum) - 1, checksum);
-
-    da_append(&headers, header);
-
-    memset(&header, 0, sizeof(header));
-    memcpy(&header, content, content_size);
-    da_append(&headers, header);
-
     for (size_t i=0; i < 2; ++i) {
         memset(&header, 0, sizeof(header));
         da_append(&headers, header);
